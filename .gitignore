@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node / Expo
+node_modules/
+**/node_modules/
+.expo/
+**/.expo/
+.expo-shared/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Java / Maven
+backend/target/
+**/target/
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Windows / macOS
+.DS_Store
+Thumbs.db
+
+# Xcode user/generated files
+**/xcuserdata/
+**/*.xcuserstate
+mobile/ios/Pods/

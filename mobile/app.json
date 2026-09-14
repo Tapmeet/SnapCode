@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "SnapCode",
+    "slug": "snapcode",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "snapcode",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.tapmeet.snapcode",
+      "buildNumber": "1"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SnapCode to use the camera to capture programming practice questions.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ]
+    ]
+  }
+}

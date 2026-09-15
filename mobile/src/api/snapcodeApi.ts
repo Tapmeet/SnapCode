@@ -11,6 +11,8 @@ const REQUEST_TIMEOUT_MS = 90_000;
 const MAX_ATTEMPTS = 2;
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
+class NonRetryableRequestError extends Error {}
+
 function sleep(milliseconds: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
@@ -124,12 +126,16 @@ export async function solveQuestion(
           continue;
         }
 
-        throw new Error(message);
+        throw new NonRetryableRequestError(message);
       }
 
       return parseSolveResponse(text, response.status);
     } catch (error) {
       lastError = error;
+
+      if (error instanceof NonRetryableRequestError) {
+        throw new Error(error.message);
+      }
 
       const wasAborted =
         error instanceof Error &&

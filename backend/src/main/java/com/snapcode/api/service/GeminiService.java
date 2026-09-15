@@ -109,20 +109,24 @@ public class GeminiService {
                 You are helping with an authorized programming practice/development task.
                 The attached %d image(s) are consecutive or overlapping parts of ONE programming question.
 
+                Solve immediately in ONE response. Do not wait for the user to answer clarification questions first.
+
                 Rules:
                 1. Inspect EVERY image before answering.
                 2. Reconstruct the complete question; images may overlap or repeat text.
                 3. Preserve any function name, class name, signature, input/output format, and constraints visible in the images.
                 4. If the question explicitly requests a language, use it. Otherwise use %s.
-                5. Produce a correct, complete solution with appropriate time and space complexity.
-                6. Do not invent missing requirements. If a critical part of the question is genuinely unreadable, say exactly what is unreadable.
-                7. %s
+                5. Produce the fastest correct complete solution you can, with appropriate time and space complexity.
+                6. Identify up to 3 short, high-value clarification questions only when the requirements are genuinely ambiguous. Prefer questions about constraints, edge cases, duplicates, ordering, mutability, expected return format, or missing behavior.
+                7. Do NOT block on those questions. Make the safest reasonable assumptions and continue with the solution immediately.
+                8. Do not invent missing requirements. If a critical part is unreadable and no reasonable assumption is safe, state exactly what is unreadable.
+                9. %s
                 """.formatted(
                 imageCount,
                 requestedLanguage,
                 codeOnly
-                        ? "Return only the final code. No prose and no Markdown fences."
-                        : "Return the solution code plus a very short explanation."
+                        ? "Return only valid " + requestedLanguage + " code with no Markdown fences. If clarification questions are useful, place them at the very top as short line comments (for example: // Q1: ...), then provide the complete solution immediately. If no clarification is useful, return only the solution code."
+                        : "Return a compact response in this order: Clarifying questions (only if useful), assumptions (only if needed), then the complete solution code and a very short complexity explanation."
         );
     }
 }

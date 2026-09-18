@@ -123,8 +123,8 @@ public class GeminiService {
                 imageCount,
                 requestedLanguage,
                 codeOnly
-                        ? "Return only the final code. No prose and no Markdown fences."
-                        : "Return the solution code plus a very short explanation."
+                        ? "If clarification questions are useful, place them only as short code comments at the top, followed immediately by the final code. No Markdown fences and no prose outside code comments."
+                        : "List any useful clarification questions and assumptions briefly, then return the solution code plus a very short explanation."
         );
     }
 }

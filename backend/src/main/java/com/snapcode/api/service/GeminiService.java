@@ -111,12 +111,14 @@ public class GeminiService {
 
                 Rules:
                 1. Inspect EVERY image before answering.
-                2. Reconstruct the complete question; images may overlap or repeat text.
-                3. Preserve any function name, class name, signature, input/output format, and constraints visible in the images.
+                2. Reconstruct the complete question; images may overlap, repeat text, or show different visible files for the same task.
+                3. Preserve any function name, class name, signature, input/output format, existing code contract, and constraints visible in the images.
                 4. If the question explicitly requests a language, use it. Otherwise use %s.
-                5. Produce a correct, complete solution with appropriate time and space complexity.
-                6. Do not invent missing requirements. If a critical part of the question is genuinely unreadable, say exactly what is unreadable.
-                7. %s
+                5. Before coding, identify up to 3 genuinely useful clarification questions only when the prompt is ambiguous. Do not ask questions that are already answered by the images.
+                6. Do NOT wait for clarification. Make the safest reasonable assumptions and immediately produce the complete solution in the same response.
+                7. Produce a correct, complete solution with appropriate time and space complexity.
+                8. Do not invent missing requirements. If a critical part is genuinely unreadable, state that briefly and still solve everything that can be solved safely.
+                9. %s
                 """.formatted(
                 imageCount,
                 requestedLanguage,

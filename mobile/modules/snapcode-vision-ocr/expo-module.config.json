@@ -1,6 +1,6 @@
 {
   "platforms": ["ios"],
   "apple": {
-    "modules": ["SnapCodeWatchBridgeModule"]
+    "modules": ["SnapCodeVisionOcrModule"]
   }
 }

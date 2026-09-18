@@ -1,18 +1,44 @@
-# SnapCode starter
+# SnapCode
 
-A coding-practice/development assistant prototype:
+SnapCode is an iPhone coding-practice/development assistant for situations where AI help is authorized.
 
 - iPhone: React Native + Expo 57 + TypeScript
 - Camera: Expo Camera with 0.5× ultra-wide selection when available
+- Automatic detection: local Apple Vision OCR on iOS
 - Backend: Java 21 + Spring Boot 4.1.1
 - AI: Gemini Interactions API (`gemini-3.8-flash` by default)
-- Apple Watch: native SwiftUI remote source for Capture / Submit / Undo / Clear
+- Apple Watch integration: removed
 
-> Intended for practice, learning, development, or other situations where AI assistance is authorized.
+## How it works
 
-## 1) Run the backend
+### Manual mode
 
-Requirements: Java 21, Maven 3.9+
+1. Point the iPhone at a programming problem.
+2. Capture 1–8 images.
+3. Include additional visible files/views when needed.
+4. Tap **Solve**.
+5. The backend sends all images to Gemini as one problem.
+6. The solution appears full-screen and can be copied.
+
+### Auto Scan mode
+
+Auto Scan keeps watching the camera locally without continuously calling Gemini.
+
+1. The camera captures a low-quality scan frame about every 1.8 seconds.
+2. Apple Vision OCR runs on the iPhone.
+3. SnapCode checks whether the text looks like a programming problem.
+4. A new problem must remain stable across two scans before it is accepted.
+5. SnapCode captures a high-quality view.
+6. If the visible screen changes substantially (for example, switching to another code file), the changed view is collected into the same problem session.
+7. After the screen remains unchanged briefly, SnapCode sends the collected 1–8 views to the backend once.
+8. Gemini returns the solution.
+9. Auto Scan continues watching for a genuinely different problem.
+
+This avoids making Gemini requests every few seconds.
+
+## Backend
+
+Requirements: Java 21 and Maven 3.9+.
 
 ```bash
 cd backend
@@ -26,7 +52,7 @@ Health check:
 curl http://localhost:8080/actuator/health
 ```
 
-Test with one or more images:
+Example solve request:
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/solve \
@@ -36,9 +62,11 @@ curl -X POST http://localhost:8080/api/v1/solve \
   -F 'responseMode=code-only'
 ```
 
-## 2) Run the iPhone app
+The backend accepts at most 8 images per solve request.
 
-Requirements: Node 22.13+ (Expo SDK 57 requirement)
+## iPhone app
+
+Requirements: Node 22.13+.
 
 ```bash
 cd mobile
@@ -46,36 +74,26 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` and point `EXPO_PUBLIC_API_URL` to the backend address reachable by the phone.
+Set `EXPO_PUBLIC_API_URL` to an address reachable by the phone.
 
 Examples:
 
-- LAN development: `http://192.168.1.100:8080`
+- LAN: `http://192.168.1.100:8080`
 - Cloud Run: `https://snapcode-api-xxxxx.a.run.app`
 
-Then:
+Manual mode can still be developed with Expo tooling.
 
-```bash
-npx expo start
+### Native build required for Auto Scan
+
+Auto Scan uses the local Expo module at:
+
+```text
+mobile/modules/snapcode-vision-ocr
 ```
 
-For camera testing, use a physical iPhone.
+It calls Apple's Vision framework, so Auto Scan requires an iOS native development build and does not work inside Expo Go.
 
-### Current mobile flow
-
-1. App requests camera access.
-2. Rear camera opens.
-3. If the iPhone reports `builtInUltraWideCamera`, SnapCode defaults to 0.5×.
-4. Capture 1–8 images.
-5. Remove bad images or Undo the latest.
-6. Submit all images in a single Gemini request.
-7. The response appears on the phone and can be copied.
-
-## 3) Add the Apple Watch target
-
-The `watch/SnapCodeWatch` directory contains the Watch UI and WatchConnectivity sender.
-
-Because watchOS is a native Apple target, generate the iOS project and add a Watch App target in Xcode:
+On a Mac:
 
 ```bash
 cd mobile
@@ -83,50 +101,59 @@ npx expo prebuild --platform ios
 open ios/*.xcworkspace
 ```
 
-In Xcode:
+Build the **SnapCode iOS app only** in Xcode. No watchOS target is required.
 
-1. File → New → Target → watchOS App.
-2. Use a companion Watch App for the iOS target.
-3. Add the three Swift files from `watch/SnapCodeWatch` to the Watch target.
-4. The iPhone WatchConnectivity receiver is already included as the local Expo module `mobile/modules/snapcode-watch-bridge`.
-5. Rebuild the development client after adding the Watch target; Expo Go cannot contain custom native modules or your Watch extension.
+## Automatic detection details
 
-The bridge maps Watch commands directly to the existing React Native actions: Capture, Submit, Undo and Clear. The phone synchronizes `photoCount` and status back to the Watch using `updateApplicationContext`.
+The detector is intentionally local-first:
 
-## 4) Deploy the backend cheaply to Cloud Run
-
-Create the secret once:
-
-```bash
-printf '%s' "$GEMINI_API_KEY" | gcloud secrets create GEMINI_API_KEY \
-  --data-file=- \
-  --replication-policy=automatic
+```text
+camera
+  ↓
+Apple Vision OCR
+  ↓
+programming-problem heuristic
+  ↓
+stable-screen verification
+  ↓
+collect unique visible views
+  ↓
+one Gemini solve request
 ```
 
-Then:
+The detector ignores small OCR differences, waits for a stable new prompt, and remembers the last solved problem so it does not repeatedly submit the same screen.
+
+If separate source files are hidden behind tabs, the phone cannot see them until they are displayed. When you switch visible files while a problem session is being collected, SnapCode can add those changed views automatically.
+
+## Gemini response behavior
+
+Gemini reconstructs one problem from all supplied images. It preserves visible signatures, constraints, input/output formats, and existing code contracts.
+
+When useful, it may generate up to three short clarification questions, but it does not stop and wait for answers. It makes reasonable assumptions and returns the solution immediately in the same response.
+
+## Cloud Run
 
 ```bash
 cd backend
 PROJECT_ID='your-gcp-project' ./deploy-cloud-run.sh
 ```
 
-The included deployment defaults to Toronto (`northamerica-northeast2`), minimum instances 0 and maximum 3.
+The included deployment defaults to `northamerica-northeast2`, minimum instances 0, and maximum 3.
 
-## Security notes
+## Security
 
-- The Gemini API key is never placed in the mobile app.
-- The backend only keeps uploaded image bytes for the request; this starter does not persist them.
-- Do not commit `.env` or API keys.
-- Before public distribution, add authentication/rate limiting to prevent abuse of the backend endpoint.
+- The Gemini API key stays on the backend.
+- `.env` files and API keys are excluded from Git.
+- Uploaded images are processed for the current request; this project does not intentionally persist them.
+- Before public distribution, add authentication and rate limiting to the backend.
 
+## Reliability checks
 
-## Apple Watch Digital Crown scrolling
+GitHub Actions runs:
 
-The watch companion now sends `scroll` commands with a crown delta to the iPhone.
-The iPhone bridge forwards the delta into React Native, and the answer `ScrollView` scrolls without touching the phone.
+```text
+mobile:  npm ci + npm run typecheck
+backend: mvn verify
+```
 
-> This feature cannot run in Expo Go because it depends on the custom native WatchConnectivity module and a watchOS target. Use a native iOS development build/Xcode when testing the Watch.
-
-## Multipart upload fix
-
-The mobile client uses `expo-file-system` `File` objects plus `expo/fetch` for image multipart uploads. This avoids the Expo/React Native `Unsupported FormDataPart implementation` error.
+The mobile client also has request timeout, transient retry handling, response validation, and an 8-image limit.

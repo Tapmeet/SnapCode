@@ -1,21 +1,14 @@
 # SnapCode — Start here on Windows
 
-This is the fastest path to the first working iPhone test.
+Use Windows for the backend and the manual iPhone flow. Auto Scan uses Apple Vision OCR and therefore requires one native iOS build from a Mac.
 
 ## What you need
 
 - Windows PC with Java 21, Maven 3.9+, Node.js 22+
 - iPhone on the same Wi-Fi as your PC
-- Expo Go installed on the iPhone for the first phone-only test
 - Gemini API key from Google AI Studio
 
-> Apple Watch integration comes after the phone flow works. Creating the watchOS target requires Xcode on macOS.
-
-## 1. Create a Gemini API key
-
-Create an API key in Google AI Studio. Do not put the key in the mobile app.
-
-## 2. Start the Java backend
+## 1. Start the Java backend
 
 PowerShell:
 
@@ -34,21 +27,15 @@ Invoke-RestMethod http://localhost:8080/actuator/health
 
 Expected status: `UP`.
 
-## 3. Find the PC's LAN IP
-
-PowerShell:
+## 2. Find the PC LAN IP
 
 ```powershell
 ipconfig
 ```
 
-Use the IPv4 address for your active Wi-Fi/Ethernet adapter, for example `192.168.1.50`.
+Use the IPv4 address for the active Wi-Fi/Ethernet adapter.
 
-Windows Firewall may ask whether Java can accept private-network connections. Allow it on Private networks.
-
-## 4. Configure the mobile app
-
-Open another terminal:
+## 3. Configure the mobile app
 
 ```powershell
 cd mobile
@@ -62,39 +49,51 @@ Edit `.env`:
 EXPO_PUBLIC_API_URL=http://YOUR_PC_IP:8080
 ```
 
-Example:
+Do not use `localhost` on the iPhone.
 
-```text
-EXPO_PUBLIC_API_URL=http://192.168.1.50:8080
-```
-
-Do NOT use `localhost` here; on the iPhone, localhost means the iPhone itself.
-
-## 5. Start Expo
-
-Expo Go on iOS currently requires you to be signed into the same Expo account in the CLI and the Expo Go app.
+## 4. Manual phone test
 
 ```powershell
-npx expo login
 npx expo start
 ```
 
-Scan the QR code with the iPhone and open it in Expo Go.
-
-The Watch bridge is optional, so the phone app can run without the custom native Watch module during this first test.
-
-## 6. Test
+Then:
 
 1. Allow camera access.
-2. Point the iPhone at a programming-practice question.
-3. Choose `0.5×` if your iPhone exposes its ultra-wide lens; otherwise use `1×`.
-4. Tap the shutter one or more times.
-5. Verify thumbnails appear.
-6. Tap `Submit`.
-7. The Gemini response should appear in the Answer panel.
-8. Tap `Copy` to copy the code.
+2. Point the iPhone at an authorized programming-practice problem.
+3. Capture one or more views.
+4. Tap **Solve**.
+5. Confirm the generated answer appears and can be copied.
 
-## 7. If the phone cannot reach the backend
+## 5. Auto Scan
+
+Auto Scan does not continuously call Gemini. It runs OCR locally and submits only after a new programming problem has been verified.
+
+The automatic detector uses a native iOS module, so Expo Go cannot provide this feature.
+
+On a Mac:
+
+```bash
+cd mobile
+npx expo prebuild --platform ios
+open ios/*.xcworkspace
+```
+
+Build and install the **SnapCode iOS app** in Xcode.
+
+No Apple Watch target or WatchConnectivity setup is required.
+
+After installing the native build:
+
+1. Open SnapCode.
+2. Point the camera at the problem window.
+3. Tap **AUTO OFF** to switch it to **AUTO ON**.
+4. Keep the problem visible for about two scans.
+5. SnapCode will capture a stable problem automatically.
+6. If you switch to another visible source file while it is collecting, that changed view can be added to the same solve request.
+7. After the visible screen stays unchanged briefly, SnapCode submits the collected views and displays the answer.
+
+## 6. If the phone cannot reach the backend
 
 From Safari on the iPhone, open:
 
@@ -107,18 +106,4 @@ If that does not load, check:
 - PC and iPhone are on the same Wi-Fi
 - Windows Firewall permits Java/private-network traffic
 - backend is running on port 8080
-- `.env` uses your PC IPv4 address, not `localhost`
-
-## 8. Apple Watch — next stage
-
-After the phone flow works, use a Mac with Xcode:
-
-```bash
-cd mobile
-npx expo prebuild --platform ios
-open ios/*.xcworkspace
-```
-
-Then add a watchOS companion target and add the Swift files from `watch/SnapCodeWatch`.
-
-For Watch testing you must build a custom development client; Expo Go cannot include a watchOS extension/custom native module.
+- `.env` uses the PC IPv4 address, not `localhost`

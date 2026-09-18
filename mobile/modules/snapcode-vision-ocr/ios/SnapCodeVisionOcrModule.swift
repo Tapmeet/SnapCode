@@ -45,6 +45,9 @@ public class SnapCodeVisionOcrModule: Module {
       request.recognitionLevel = .fast
       request.usesLanguageCorrection = false
       request.recognitionLanguages = ["en-US"]
+      // Ignore a small border around the camera frame so browser chrome,
+      // taskbars and room/background text are less likely to trigger detection.
+      request.regionOfInterest = CGRect(x: 0.04, y: 0.08, width: 0.92, height: 0.84)
 
       let handler = VNImageRequestHandler(
         cgImage: cgImage,

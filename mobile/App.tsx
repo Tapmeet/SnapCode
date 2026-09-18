@@ -518,6 +518,10 @@ function SnapCodeApp() {
                 <View style={styles.backgroundCamera}>
                     {camera}
                 </View>
+                <View
+                    pointerEvents="none"
+                    style={styles.cameraCover}
+                />
 
                 <View style={styles.solutionHeader}>
                     <View>
@@ -804,13 +808,11 @@ const styles = StyleSheet.create({
         backgroundColor: '#171a20',
     },
     backgroundCamera: {
-        position: 'absolute',
-        width: 2,
-        height: 2,
-        left: -10,
-        bottom: -10,
-        opacity: 0.01,
-        overflow: 'hidden',
+        ...StyleSheet.absoluteFillObject,
+    },
+    cameraCover: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: '#0b0d10',
     },
     lensPicker: {
         position: 'absolute',

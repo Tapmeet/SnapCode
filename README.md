@@ -157,3 +157,11 @@ backend: mvn verify
 ```
 
 The mobile client also has request timeout, transient retry handling, response validation, and an 8-image limit.
+
+## Deployment and privacy
+
+Use practice questions you have permission to share. The backend sends images to Gemini. Keep the API key on the server. The sample Cloud Run script allows unauthenticated requests, so add access controls before deploying it outside a trusted environment.
+
+## Author and license
+
+Built by [Tapmeet Singh](https://github.com/Tapmeet) and released under the [MIT License](LICENSE). If SnapCode helps you practice, please star this repository.
